@@ -1,0 +1,1167 @@
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+openapi: 3.0.3
+info:
+  title: Dubbo Go Pixiu Admin API
+  description: |
+    Apache Dubbo Go Pixiu Gateway Management API.
+
+    This API provides endpoints for managing:
+    - Authentication and user management
+    - Clusters (backend service groups)
+    - Listeners (gateway entry points)
+    - Resources (API routes)
+    - Methods (Dubbo service methods)
+    - Plugins (filter configurations)
+    - Roles and Permissions (RBAC)
+  version: 1.0.0
+  license:
+    name: Apache 2.0
+    url: http://www.apache.org/licenses/LICENSE-2.0
+  contact:
+    name: Apache Dubbo
+    url: https://github.com/apache/dubbo-go-pixiu
+
+servers:
+  - url: http://localhost:18080/api
+    description: Local development server
+
+tags:
+  - name: Auth
+    description: Authentication operations
+  - name: User
+    description: Current user operations
+  - name: Clusters
+    description: Cluster management
+  - name: Listeners
+    description: Listener management
+  - name: Resources
+    description: API resource management
+  - name: Methods
+    description: Dubbo method management
+  - name: Plugins
+    description: Plugin group management
+  - name: Users
+    description: User administration
+  - name: Roles
+    description: Role management
+  - name: Permissions
+    description: Permission management
+  - name: Instances
+    description: Gateway instance management
+  - name: Server
+    description: Server status
+
+security:
+  - BearerAuth: []
+
+paths:
+  /server/status:
+    get:
+      tags:
+        - Server
+      summary: Get server status
+      description: Returns the current server status including ports and uptime
+      security: []
+      responses:
+        '200':
+          description: Server status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServerStatus'
+
+  /auth/login:
+    post:
+      tags:
+        - Auth
+      summary: User login
+      description: Authenticate user and return JWT token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/register:
+    post:
+      tags:
+        - Auth
+      summary: User registration
+      description: Register a new user account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '200':
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+        '400':
+          description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /user/logout:
+    post:
+      tags:
+        - User
+      summary: User logout
+      description: Logout current user and invalidate token
+      responses:
+        '200':
+          description: Logout successful
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /user/info:
+    get:
+      tags:
+        - User
+      summary: Get current user info
+      description: Returns information about the currently authenticated user
+      responses:
+        '200':
+          description: User information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+
+  /user/password:
+    post:
+      tags:
+        - User
+      summary: Change password
+      description: Change the password for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChangePasswordRequest'
+      responses:
+        '200':
+          description: Password changed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /clusters:
+    get:
+      tags:
+        - Clusters
+      summary: List all clusters
+      description: Returns a list of all configured clusters
+      responses:
+        '200':
+          description: List of clusters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cluster'
+    post:
+      tags:
+        - Clusters
+      summary: Create a cluster
+      description: Create a new cluster configuration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClusterInput'
+      responses:
+        '200':
+          description: Cluster created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /clusters/{name}:
+    get:
+      tags:
+        - Clusters
+      summary: Get a cluster
+      description: Returns a specific cluster by name
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cluster details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Cluster'
+        '404':
+          description: Cluster not found
+    put:
+      tags:
+        - Clusters
+      summary: Update a cluster
+      description: Update an existing cluster configuration
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClusterInput'
+      responses:
+        '200':
+          description: Cluster updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+    delete:
+      tags:
+        - Clusters
+      summary: Delete a cluster
+      description: Delete a cluster configuration
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Cluster deleted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /listeners:
+    get:
+      tags:
+        - Listeners
+      summary: List all listeners
+      responses:
+        '200':
+          description: List of listeners
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Listener'
+    post:
+      tags:
+        - Listeners
+      summary: Create a listener
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListenerInput'
+      responses:
+        '200':
+          description: Listener created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SuccessResponse'
+
+  /listeners/{name}:
+    get:
+      tags:
+        - Listeners
+      summary: Get a listener
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Listener details
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/Listener'
+    put:
+      tags:
+        - Listeners
+      summary: Update a listener
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ListenerInput'
+      responses:
+        '200':
+          description: Listener updated
+    delete:
+      tags:
+        - Listeners
+      summary: Delete a listener
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Listener deleted
+
+  /resources:
+    get:
+      tags:
+        - Resources
+      summary: List all API resources
+      responses:
+        '200':
+          description: List of resources
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Resource'
+    post:
+      tags:
+        - Resources
+      summary: Create a resource
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+      responses:
+        '200':
+          description: Resource created
+
+  /resources/{id}:
+    get:
+      tags:
+        - Resources
+      summary: Get a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource details
+    put:
+      tags:
+        - Resources
+      summary: Update a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResourceInput'
+      responses:
+        '200':
+          description: Resource updated
+    delete:
+      tags:
+        - Resources
+      summary: Delete a resource
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Resource deleted
+
+  /plugins:
+    get:
+      tags:
+        - Plugins
+      summary: List all plugin groups
+      responses:
+        '200':
+          description: List of plugin groups
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/PluginGroup'
+    post:
+      tags:
+        - Plugins
+      summary: Create a plugin group
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PluginGroupInput'
+      responses:
+        '200':
+          description: Plugin group created
+
+  /plugins/{name}:
+    get:
+      tags:
+        - Plugins
+      summary: Get a plugin group
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Plugin group details
+    put:
+      tags:
+        - Plugins
+      summary: Update a plugin group
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PluginGroupInput'
+      responses:
+        '200':
+          description: Plugin group updated
+    delete:
+      tags:
+        - Plugins
+      summary: Delete a plugin group
+      parameters:
+        - name: name
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Plugin group deleted
+
+  /instances:
+    get:
+      tags:
+        - Instances
+      summary: List connected Pixiu instances
+      responses:
+        '200':
+          description: List of instances
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Instance'
+
+  /instances/stats:
+    get:
+      tags:
+        - Instances
+      summary: Get instance statistics
+      responses:
+        '200':
+          description: Instance statistics
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    $ref: '#/components/schemas/InstanceStats'
+
+  /users:
+    get:
+      tags:
+        - Users
+      summary: List all users
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/User'
+    post:
+      tags:
+        - Users
+      summary: Create a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateUserRequest'
+      responses:
+        '200':
+          description: User created
+
+  /users/{id}:
+    get:
+      tags:
+        - Users
+      summary: Get a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User details
+    put:
+      tags:
+        - Users
+      summary: Update a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateUserRequest'
+      responses:
+        '200':
+          description: User updated
+    delete:
+      tags:
+        - Users
+      summary: Delete a user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: User deleted
+
+  /users/{id}/reset-password:
+    post:
+      tags:
+        - Users
+      summary: Reset user password
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ResetPasswordRequest'
+      responses:
+        '200':
+          description: Password reset
+
+  /roles:
+    get:
+      tags:
+        - Roles
+      summary: List all roles
+      responses:
+        '200':
+          description: List of roles
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Role'
+    post:
+      tags:
+        - Roles
+      summary: Create a role
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+      responses:
+        '200':
+          description: Role created
+
+  /roles/{id}:
+    get:
+      tags:
+        - Roles
+      summary: Get a role
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Role details
+    put:
+      tags:
+        - Roles
+      summary: Update a role
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoleInput'
+      responses:
+        '200':
+          description: Role updated
+    delete:
+      tags:
+        - Roles
+      summary: Delete a role
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Role deleted
+
+  /roles/{id}/permissions:
+    get:
+      tags:
+        - Roles
+      summary: Get role permissions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Role permissions
+    put:
+      tags:
+        - Roles
+      summary: Update role permissions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                permissionIds:
+                  type: array
+                  items:
+                    type: integer
+      responses:
+        '200':
+          description: Permissions updated
+
+  /permissions:
+    get:
+      tags:
+        - Permissions
+      summary: List all permissions
+      responses:
+        '200':
+          description: List of permissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code:
+                    type: integer
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Permission'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from /auth/login
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 1
+        message:
+          type: string
+          example: "Error message"
+
+    SuccessResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        message:
+          type: string
+          example: "Success"
+
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          example: "admin"
+        password:
+          type: string
+          example: "password123"
+
+    LoginResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 0
+        data:
+          type: object
+          properties:
+            token:
+              type: string
+              description: JWT token
+            username:
+              type: string
+
+    RegisterRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 3
+        password:
+          type: string
+          minLength: 6
+
+    ChangePasswordRequest:
+      type: object
+      required:
+        - oldPassword
+        - newPassword
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string
+          minLength: 6
+
+    ServerStatus:
+      type: object
+      properties:
+        httpPort:
+          type: integer
+          example: 18080
+        xdsPort:
+          type: integer
+          example: 18000
+        status:
+          type: string
+          example: "running"
+
+    UserInfo:
+      type: object
+      properties:
+        code:
+          type: integer
+        data:
+          type: object
+          properties:
+            username:
+              type: string
+            role:
+              type: string
+
+    Cluster:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [Static, StrictDNS, LogicalDns, EDS, OriginalDst]
+        endpoints:
+          type: array
+          items:
+            type: object
+            properties:
+              address:
+                type: string
+              port:
+                type: integer
+        lbPolicy:
+          type: string
+
+    ClusterInput:
+      type: object
+      required:
+        - name
+        - type
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        endpoints:
+          type: array
+          items:
+            type: object
+            properties:
+              address:
+                type: string
+              port:
+                type: integer
+        lbPolicy:
+          type: string
+        yaml:
+          type: string
+          description: Raw YAML configuration
+
+    Listener:
+      type: object
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        port:
+          type: integer
+        protocol:
+          type: string
+
+    ListenerInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        address:
+          type: string
+        port:
+          type: integer
+        protocol:
+          type: string
+        yaml:
+          type: string
+
+    Resource:
+      type: object
+      properties:
+        id:
+          type: string
+        path:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+
+    ResourceInput:
+      type: object
+      properties:
+        path:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        yaml:
+          type: string
+
+    PluginGroup:
+      type: object
+      properties:
+        name:
+          type: string
+        plugins:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              version:
+                type: string
+              config:
+                type: object
+
+    PluginGroupInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        yaml:
+          type: string
+
+    Instance:
+      type: object
+      properties:
+        nodeId:
+          type: string
+        address:
+          type: string
+        cluster:
+          type: string
+        version:
+          type: string
+        status:
+          type: string
+        lastSeen:
+          type: string
+          format: date-time
+
+    InstanceStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        connected:
+          type: integer
+        disconnected:
+          type: integer
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        enabled:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    CreateUserRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        roleId:
+          type: integer
+
+    UpdateUserRequest:
+      type: object
+      properties:
+        enabled:
+          type: boolean
+        roleId:
+          type: integer
+
+    ResetPasswordRequest:
+      type: object
+      required:
+        - newPassword
+      properties:
+        newPassword:
+          type: string
+          minLength: 6
+
+    Role:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        permissions:
+          type: array
+          items:
+            $ref: '#/components/schemas/Permission'
+
+    RoleInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+
+    Permission:
+      type: object
+      properties:
+        id:
+          type: integer
+        resource:
+          type: string
+        action:
+          type: string
+        description:
+          type: string

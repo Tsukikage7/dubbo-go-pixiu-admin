@@ -1,0 +1,44 @@
+Apache Dubbo Go Pixiu Admin
+Copyright 2024 The Apache Software Foundation
+
+This product includes software developed at
+The Apache Software Foundation (http://www.apache.org/).
+
+================================================================================
+
+This software includes the following components:
+
+1. Apache Dubbo Go (https://github.com/apache/dubbo-go)
+   Licensed under the Apache License 2.0
+
+2. Apache Dubbo Go Pixiu (https://github.com/apache/dubbo-go-pixiu)
+   Licensed under the Apache License 2.0
+
+3. Gin Web Framework (https://github.com/gin-gonic/gin)
+   Licensed under the MIT License
+
+4. GORM (https://github.com/go-gorm/gorm)
+   Licensed under the MIT License
+
+5. etcd (https://github.com/etcd-io/etcd)
+   Licensed under the Apache License 2.0
+
+6. React (https://github.com/facebook/react)
+   Licensed under the MIT License
+
+7. Ant Design (https://github.com/ant-design/ant-design)
+   Licensed under the MIT License
+
+8. Vite (https://github.com/vitejs/vite)
+   Licensed under the MIT License
+
+9. Google Wire (https://github.com/google/wire)
+   Licensed under the Apache License 2.0
+
+10. Protocol Buffers (https://github.com/protocolbuffers/protobuf)
+    Licensed under the BSD 3-Clause License
+
+================================================================================
+
+For complete license information, please refer to the LICENSE file in the
+root directory of this distribution.
